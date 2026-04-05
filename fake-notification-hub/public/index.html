@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🟣 Fake Yape Hub</title>
+<style>
+  :root {
+    --purple:      #6B2CDB;
+    --purple-dark: #4A1D99;
+    --purple-light:#EDE7F6;
+    --green:       #2E7D32;
+    --red:         #C62828;
+    --bg:          #F4F4F8;
+    --card:        #FFFFFF;
+    --text:        #1A1A2E;
+    --sub:         #6B6B8A;
+    --border:      #E0E0EE;
+    --radius:      14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(135deg, var(--purple-dark), var(--purple));
+    color: white; padding: 28px 32px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px;
+  }
+  .header-title { font-size: 22px; font-weight: 700; }
+  .header-sub   { font-size: 13px; opacity: .75; margin-top: 2px; }
+  .badge-android {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,.15); border-radius: 24px;
+    padding: 8px 16px; font-size: 13px; font-weight: 600;
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  .badge-android .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #FF6B6B; flex-shrink: 0; transition: background .3s;
+  }
+  .badge-android.connected .dot { background: #69F0AE; }
+  .badge-android.connected      { background: rgba(105,240,174,.15); border-color: rgba(105,240,174,.3); }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 980px; margin: 0 auto; padding: 24px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media(max-width:700px){ .container { grid-template-columns: 1fr; } }
+
+  /* ── CARDS ── */
+  .card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  .card-title { font-size: 14px; font-weight: 700; color: var(--purple); margin-bottom: 18px; display: flex; align-items: center; gap: 6px; }
+  .full { grid-column: 1 / -1; }
+
+  /* ── FORM ── */
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--sub); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .4px; }
+  .field input {
+    width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 8px;
+    font-size: 14px; color: var(--text); background: var(--card); transition: border-color .2s;
+  }
+  .field input:focus { outline: none; border-color: var(--purple); }
+
+  /* ── PATTERNS ── */
+  .patterns { display: flex; flex-direction: column; gap: 6px; }
+  .pattern-opt { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--border); transition: border-color .15s, background .15s; }
+  .pattern-opt:hover { border-color: var(--purple); background: var(--purple-light); }
+  .pattern-opt input[type=radio] { accent-color: var(--purple); margin-top: 2px; flex-shrink: 0; }
+  .pattern-opt .label { font-size: 12px; color: var(--text); line-height: 1.4; }
+  .pattern-opt .badge { font-size: 10px; font-weight: 700; background: var(--purple-light); color: var(--purple); padding: 1px 6px; border-radius: 4px; margin-right: 4px; }
+  input[type=radio]:checked ~ .label { font-weight: 600; color: var(--purple); }
+
+  /* ── BUTTONS ── */
+  .btn-row { display: flex; gap: 10px; margin-top: 20px; }
+  .btn { padding: 12px 20px; border-radius: 9px; font-size: 14px; font-weight: 700; cursor: pointer; border: none; transition: opacity .15s, transform .1s; flex: 1; }
+  .btn:active { transform: scale(.97); }
+  .btn-primary  { background: var(--purple); color: white; }
+  .btn-primary:hover { opacity: .9; }
+  .btn-outline  { background: transparent; color: var(--purple); border: 2px solid var(--purple); }
+  .btn-outline:hover { background: var(--purple-light); }
+  .btn-danger   { background: var(--red); color: white; }
+  .btn-small    { padding: 6px 12px; font-size: 12px; flex: none; }
+
+  /* ── PREVIEW ── */
+  .preview-box { background: var(--bg); border-radius: 10px; padding: 14px; font-family: monospace; font-size: 12px; line-height: 1.6; border: 1px solid var(--border); }
+  .preview-label { font-size: 10px; font-weight: 700; color: var(--sub); text-transform: uppercase; margin-bottom: 4px; }
+  .preview-value { color: var(--text); word-break: break-word; }
+
+  /* ── STATUS ── */
+  .status-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+  .stat-box { text-align: center; padding: 14px; background: var(--bg); border-radius: 10px; border: 1px solid var(--border); }
+  .stat-num { font-size: 26px; font-weight: 800; color: var(--purple); }
+  .stat-lbl { font-size: 11px; color: var(--sub); margin-top: 2px; }
+
+  /* ── LOG ── */
+  #log-list { max-height: 380px; overflow-y: auto; }
+  .log-item { padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+  .log-item:last-child { border-bottom: none; }
+  .log-time  { color: var(--sub); font-size: 10px; font-family: monospace; }
+  .log-title { font-weight: 700; color: var(--purple); margin: 2px 0; }
+  .log-text  { color: var(--text); word-break: break-word; }
+  .log-chip  { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; }
+  .chip-real { background: #E8F5E9; color: var(--green); }
+  .chip-p1   { background: #EDE7F6; color: var(--purple); }
+  .chip-p2   { background: #E3F2FD; color: #1565C0; }
+  .chip-p3   { background: #FFF3E0; color: #E65100; }
+  .chip-p4   { background: #FCE4EC; color: #AD1457; }
+  .delivered { font-size: 10px; color: var(--green); font-weight: 700; }
+  .delivered.zero { color: var(--red); }
+
+  /* ── TOAST ── */
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--purple); color: white; padding: 12px 20px; border-radius: 10px; font-size: 13px; font-weight: 600; opacity: 0; transform: translateY(8px); transition: all .25s; pointer-events: none; z-index: 999; max-width: 320px; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.error { background: var(--red); }
+
+  /* ── QUICK NAMES ── */
+  .quick-btns { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .quick-btn { padding: 4px 10px; font-size: 11px; border: 1px solid var(--purple); border-radius: 6px; background: transparent; color: var(--purple); cursor: pointer; }
+  .quick-btn:hover { background: var(--purple-light); }
+
+  /* ── CONNECT ── */
+  .conn-row { display: flex; gap: 8px; }
+  .conn-row input { flex: 1; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div>
+    <div class="header-title">🟣 Fake Yape — Notification Hub</div>
+    <div class="header-sub">Dispara notificaciones remotas al dispositivo Android</div>
+  </div>
+  <div class="badge-android" id="androidBadge">
+    <div class="dot"></div>
+    <span id="androidLabel">Android desconectado</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ── COLUMNA IZQUIERDA ── -->
+  <div style="display:flex;flex-direction:column;gap:20px;">
+
+    <!-- Conexión -->
+    <div class="card">
+      <div class="card-title">🔌 Conexión WebSocket</div>
+      <div class="field">
+        <label>URL del Hub (desde el Android)</label>
+        <div class="conn-row">
+          <input type="text" id="wsUrlDisplay" readonly style="background:#f5f5f5;color:#888;font-family:monospace;font-size:12px;">
+        </div>
+        <small style="color:var(--sub);font-size:11px;margin-top:4px;display:block;">
+          Ingresa esta URL en la app Android para conectar
+        </small>
+      </div>
+      <div class="status-grid">
+        <div class="stat-box"><div class="stat-num" id="statAndroid">0</div><div class="stat-lbl">Android</div></div>
+        <div class="stat-box"><div class="stat-num" id="statSent">0</div><div class="stat-lbl">Enviados</div></div>
+        <div class="stat-box"><div class="stat-num" id="statDelivered">0</div><div class="stat-lbl">Entregados</div></div>
+      </div>
+    </div>
+
+    <!-- Datos del pago -->
+    <div class="card">
+      <div class="card-title">💳 Datos del Pago</div>
+
+      <div class="field">
+        <label>Pagador</label>
+        <input type="text" id="iPagador" value="Juan Pérez">
+        <div class="quick-btns">
+          <button class="quick-btn" onclick="setName('José Aim*')">José Aim*</button>
+          <button class="quick-btn" onclick="setName('Kath* Rod*')">Kath* Rod*</button>
+          <button class="quick-btn" onclick="setName('Carlos García')">Carlos García</button>
+          <button class="quick-btn" onclick="setName('María López')">María López</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Monto (S/)</label>
+        <input type="number" id="iMonto" value="50.00" step="0.01" min="0.01">
+      </div>
+
+      <div class="field">
+        <label>Código de seguridad <small style="color:var(--sub)">(solo Patrón Real)</small></label>
+        <input type="text" id="iCodigo" placeholder="ej. 672 (vacío = aleatorio)" maxlength="6">
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="sendRandom()">🎲 Random</button>
+        <button class="btn btn-primary" onclick="sendNotification()">💜 Enviar</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── COLUMNA DERECHA ── -->
+  <div style="display:flex;flex-direction:column;gap:20px;">
+
+    <!-- Patrones -->
+    <div class="card">
+      <div class="card-title">📋 Formato de Notificación</div>
+      <div class="patterns">
+        <label class="pattern-opt">
+          <input type="radio" name="pattern" value="real" checked>
+          <span class="label"><span class="badge">✅ Real</span> {nombre} te envió un pago por S/ {monto}. El cód. de seguridad es: {código}</span>
+        </label>
+        <label class="pattern-opt">
+          <input type="radio" name="pattern" value="p1">
+          <span class="label"><span class="badge">P1</span> {nombre} te envió S/ {monto}</span>
+        </label>
+        <label class="pattern-opt">
+          <input type="radio" name="pattern" value="p2">
+          <span class="label"><span class="badge">P2</span> Recibiste S/ {monto} de {nombre}</span>
+        </label>
+        <label class="pattern-opt">
+          <input type="radio" name="pattern" value="p3">
+          <span class="label"><span class="badge">P3</span> Yapeo recibido de {nombre} por S/ {monto}</span>
+        </label>
+        <label class="pattern-opt">
+          <input type="radio" name="pattern" value="p4">
+          <span class="label"><span class="badge">P4</span> {nombre} - S/{monto}</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Preview -->
+    <div class="card">
+      <div class="card-title">👁 Preview en tiempo real</div>
+      <div class="preview-label">Título</div>
+      <div class="preview-box" id="prevTitle" style="margin-bottom:10px;">Recibiste un Yapeo</div>
+      <div class="preview-label">Texto</div>
+      <div class="preview-box" id="prevText">Juan Pérez te envió un pago por S/ 50.00. El cód. de seguridad es: 123</div>
+    </div>
+
+  </div>
+
+  <!-- ── LOG (full width) ── -->
+  <div class="card full">
+    <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;">
+      <span>📜 Historial de Envíos</span>
+      <button class="btn btn-outline btn-small" onclick="clearLog()">Limpiar</button>
+    </div>
+    <div id="log-list">
+      <div style="color:var(--sub);font-size:13px;text-align:center;padding:24px 0;">
+        — Sin envíos aún —
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────
+let ws;
+let sentCount     = 0;
+let deliveredCount = 0;
+let logItems      = [];
+
+// ── WebSocket ──────────────────────────────────────────────────
+function initWs() {
+  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const url   = `${proto}//${location.host}`;
+  document.getElementById('wsUrlDisplay').value = `ws://${location.hostname}:${location.port || 4000}`;
+
+  ws = new WebSocket(url);
+
+  ws.onopen = () => console.log('WS conectado al hub');
+
+  ws.onmessage = ({ data }) => {
+    try {
+      const msg = JSON.parse(data);
+      if (msg.type === 'status')      { updateAndroidStatus(msg.androidDevices); }
+      if (msg.type === 'log_history') { msg.items.forEach(addLogItem); }
+      if (msg.type === 'log_entry')   { addLogItem(msg.entry); sentCount++; deliveredCount += msg.entry.delivered || 0; updateStats(); }
+      if (msg.type === 'ack') {
+        const ok = msg.delivered > 0;
+        toast(ok ? `✅ Enviado a ${msg.delivered} dispositivo(s)\n${msg.text}` : '⚠ Sin Android conectado — notificación no entregada', !ok);
+      }
+    } catch(e) {}
+  };
+
+  ws.onclose = () => setTimeout(initWs, 3000); // auto-reconnect
+}
+
+// ── Send ───────────────────────────────────────────────────────
+function sendNotification() {
+  const pagador = document.getElementById('iPagador').value.trim() || 'Juan Pérez';
+  const monto   = parseFloat(document.getElementById('iMonto').value) || 50;
+  const codigo  = document.getElementById('iCodigo').value.trim();
+  const pattern = document.querySelector('input[name=pattern]:checked')?.value || 'real';
+
+  ws.send(JSON.stringify({ type: 'trigger', pagador, monto, codigo, pattern }));
+}
+
+function sendRandom() {
+  ws.send(JSON.stringify({ type: 'random' }));
+}
+
+// ── Preview ────────────────────────────────────────────────────
+function buildPreview() {
+  const pagador = document.getElementById('iPagador').value.trim() || 'Juan Pérez';
+  const monto   = (parseFloat(document.getElementById('iMonto').value) || 50).toFixed(2);
+  const codigo  = document.getElementById('iCodigo').value.trim() || '123';
+  const pattern = document.querySelector('input[name=pattern]:checked')?.value || 'real';
+
+  let title, text;
+  switch (pattern) {
+    case 'p1': title = 'Recibiste un Yapeo'; text = `${pagador} te envió S/ ${monto}`; break;
+    case 'p2': title = 'Recibiste un Yapeo'; text = `Recibiste S/ ${monto} de ${pagador}`; break;
+    case 'p3': title = 'Yapeo';              text = `Yapeo recibido de ${pagador} por S/ ${monto}`; break;
+    case 'p4': title = 'Yapeo';              text = `${pagador} - S/${monto}`; break;
+    default:   title = 'Recibiste un Yapeo'; text = `${pagador} te envió un pago por S/ ${monto}. El cód. de seguridad es: ${codigo}`;
+  }
+
+  document.getElementById('prevTitle').textContent = title;
+  document.getElementById('prevText').textContent  = text;
+}
+
+document.getElementById('iPagador').addEventListener('input', buildPreview);
+document.getElementById('iMonto').addEventListener('input', buildPreview);
+document.getElementById('iCodigo').addEventListener('input', buildPreview);
+document.querySelectorAll('input[name=pattern]').forEach(r => r.addEventListener('change', buildPreview));
+
+// ── Log ────────────────────────────────────────────────────────
+function addLogItem(entry) {
+  logItems.unshift(entry);
+  if (logItems.length > 100) logItems.pop();
+  renderLog();
+}
+
+function renderLog() {
+  const el = document.getElementById('log-list');
+  if (logItems.length === 0) {
+    el.innerHTML = '<div style="color:var(--sub);font-size:13px;text-align:center;padding:24px 0;">— Sin envíos aún —</div>';
+    return;
+  }
+  el.innerHTML = logItems.map(e => {
+    const chipClass = `chip-${e.pattern || 'real'}`;
+    const chipLabel = (e.pattern || 'real').toUpperCase();
+    const delClass  = e.delivered > 0 ? 'delivered' : 'delivered zero';
+    const delLabel  = e.delivered > 0 ? `✅ ${e.delivered} entregado(s)` : '❌ Sin dispositivo';
+    return `<div class="log-item">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="log-chip ${chipClass}">${chipLabel}</span>
+        <span class="${delClass}">${delLabel}</span>
+        <span class="log-time">${e.ts}</span>
+      </div>
+      <div class="log-title">${e.title}</div>
+      <div class="log-text">${e.text}</div>
+    </div>`;
+  }).join('');
+}
+
+function clearLog() {
+  logItems = [];
+  renderLog();
+  sentCount = 0; deliveredCount = 0; updateStats();
+}
+
+// ── Helpers ────────────────────────────────────────────────────
+function updateAndroidStatus(count) {
+  const badge = document.getElementById('androidBadge');
+  const label = document.getElementById('androidLabel');
+  if (count > 0) {
+    badge.classList.add('connected');
+    label.textContent = `${count} Android conectado${count > 1 ? 's' : ''}`;
+  } else {
+    badge.classList.remove('connected');
+    label.textContent = 'Android desconectado';
+  }
+  document.getElementById('statAndroid').textContent = count;
+}
+
+function updateStats() {
+  document.getElementById('statSent').textContent      = sentCount;
+  document.getElementById('statDelivered').textContent = deliveredCount;
+}
+
+function setName(name) {
+  document.getElementById('iPagador').value = name;
+  buildPreview();
+}
+
+let toastTimer;
+function toast(msg, isError = false) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className   = `toast show${isError ? ' error' : ''}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.className = 'toast', 3500);
+}
+
+// ── Keyboard shortcut ──────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') sendNotification();
+  if ((e.metaKey || e.ctrlKey) && e.key === 'r' && e.shiftKey) { e.preventDefault(); sendRandom(); }
+});
+
+// ── Init ───────────────────────────────────────────────────────
+initWs();
+buildPreview();
+</script>
+</body>
+</html>
+

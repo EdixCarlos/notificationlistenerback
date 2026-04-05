@@ -1,0 +1,59 @@
+services:
+  evolution-api:
+    image: atendai/evolution-api:latest
+    container_name: evolution-api
+    restart: unless-stopped
+    ports:
+      - "8085:8080"
+    environment:
+      # ── Server ──
+      - SERVER_URL=http://192.168.1.4:8085
+      - SERVER_TYPE=http
+      - SERVER_PORT=8080
+
+      # ── Auth ──
+      - AUTHENTICATION_API_KEY=vxsuite-evolution-key-2024
+      - AUTHENTICATION_EXPOSE_IN_FETCH_INSTANCES=true
+
+      # ── Database (SQLite interno, simple para dev) ──
+      - DATABASE_PROVIDER=postgresql
+      - DATABASE_CONNECTION_URI=postgresql://postgres:postgres@postgres:5432/evolution
+      - DATABASE_SAVE_DATA_INSTANCE=true
+      - DATABASE_SAVE_DATA_NEW_MESSAGE=true
+      - DATABASE_SAVE_MESSAGE_UPDATE=true
+      - DATABASE_SAVE_DATA_CONTACTS=true
+      - DATABASE_SAVE_DATA_CHATS=true
+
+      # ── Log ──
+      - LOG_LEVEL=LOG
+      - LOG_COLOR=true
+
+      # ── WhatsApp ──
+      - CONFIG_SESSION_PHONE_CLIENT=VXSuite
+      - QRCODE_LIMIT=6
+    volumes:
+      - evolution_instances:/evolution/instances
+    depends_on:
+      - postgres
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: evolution-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: evolution
+    ports:
+      - "5433:5432"
+    volumes:
+      - evolution_pgdata:/var/lib/postgresql/data
+
+volumes:
+  evolution_instances:
+  evolution_pgdata:
+
+
+
+
+
